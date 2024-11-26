@@ -2,6 +2,7 @@
     "name": "potato/averages",
     "description": "averages calculator with PHP",
     "type": "library",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Potato\\Averages\\": "src/"
@@ -23,7 +24,6 @@
     },
     "require-dev": {
         "phpunit/phpunit": "^11.0.1",
-        "vimeo/psalm": "^0.3.14",
         "phpstan/phpstan": "^2.0"
     }
 }
