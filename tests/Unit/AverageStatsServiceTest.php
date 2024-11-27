@@ -6,24 +6,15 @@ namespace Tests\Unit;
 
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
-use Potato\Averages\Average;
-use Potato\Averages\Averages;
+use Potato\Averages\AverageStatsService;
+use Potato\Averages\Dto\Average;
+use Potato\Averages\Dto\AverageStats;
 use Potato\Averages\Exceptions\InvalidAmountException;
 use Potato\Averages\Exceptions\InvalidDateException;
 use Potato\Averages\Exceptions\SizeMismatchException;
-use Potato\Averages\FrequentAveragesService;
 
-class FrequentAveragesServiceTest extends TestCase
+class AverageStatsServiceTest extends TestCase
 {
-    private FrequentAveragesService $service;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->service = new FrequentAveragesService();
-    }
-
     public function testCalculatesCountMeanAverage(): void
     {
         $amounts = [
@@ -46,9 +37,9 @@ class FrequentAveragesServiceTest extends TestCase
             new DateTimeImmutable('27-12-2010'),
         ];
         // 41.187
-        $actual = $this->service->getMean($amounts, $dates);
+        $actual = AverageStatsService::mean($amounts, $dates);
 
-        $expected = new Averages(
+        $expected = new AverageStats(
             new Average(5.883857142857143, 7),
             new Average(0.08371341463414633, 492),
             new Average(0.5859581732821169, 70),
@@ -82,7 +73,7 @@ class FrequentAveragesServiceTest extends TestCase
             new DateTimeImmutable('11-05-2010'),
         ];
         
-        $expected = new Averages(
+        $expected = new AverageStats(
             new Average(58.845, 2),
             new Average(58.845, 2),
             new Average(117.69, 1),
@@ -91,7 +82,7 @@ class FrequentAveragesServiceTest extends TestCase
         );
 
         // 117.69
-        $actual = $this->service->getMean($amounts, $dates);
+        $actual = AverageStatsService::mean($amounts, $dates);
 
         static::assertEquals($expected, $actual);
 
@@ -101,20 +92,20 @@ class FrequentAveragesServiceTest extends TestCase
     {
         static::expectException(SizeMismatchException::class);
 
-        $this->service->getMean([1, 2], [new DateTimeImmutable()]);
+        AverageStatsService::mean([1, 2], [new DateTimeImmutable()]);
     }
 
     public function testThrowsExceptionInCaseOfNonNumericAmountProvided(): void
     {
         static::expectException(InvalidAmountException::class);
 
-        $this->service->getMean(['foo', 2], [new DateTimeImmutable(), new DateTimeImmutable()]);
+        AverageStatsService::mean(['foo', 2], [new DateTimeImmutable(), new DateTimeImmutable()]);
     }
 
     public function testThrowsExceptionInCaseOfDateWithInvalidTypeProvided(): void
     {
         static::expectException(InvalidDateException::class);
 
-        $this->service->getMean([1, '2'], ['13-12-2010', new DateTimeImmutable()]);
+        AverageStatsService::mean([1, '2'], ['13-12-2010', new DateTimeImmutable()]);
     }
 }

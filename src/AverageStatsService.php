@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Potato\Averages;
 
 use DateTimeImmutable;
+use Potato\Averages\Dto\Average;
+use Potato\Averages\Dto\AverageStats;
 use Potato\Averages\Exceptions\InvalidAmountException;
 use Potato\Averages\Exceptions\InvalidDateException;
 use Potato\Averages\Exceptions\SizeMismatchException;
 
-class FrequentAveragesService
+class AverageStatsService
 {
     private const float AVERAGE_COUNT_THRESHOLD = 1.0;
     private const float AVERAGE_COUNT_DEFAULT = 1.0;
@@ -20,9 +22,9 @@ class FrequentAveragesService
      * @throws \Potato\Averages\Exceptions\SizeMismatchException
      * @throws \Potato\Averages\Exceptions\InvalidAmountException
      * @throws \Potato\Averages\Exceptions\InvalidDateException
-     * @return \Potato\Averages\Averages
+     * @return \Potato\Averages\Dto\AverageStats
      */
-    public function getMean(array $amounts, array $dates): Averages
+    public static function mean(array $amounts, array $dates): AverageStats
     {
         if (count($amounts) !== count($dates)) {
             throw new SizeMismatchException('Size of amounts is not the same as dates.');
@@ -66,6 +68,6 @@ class FrequentAveragesService
             );
         }, $intervals);
 
-        return new Averages(...$averages);
+        return new AverageStats(...$averages);
     }
 }
