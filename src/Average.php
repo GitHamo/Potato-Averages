@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Potato\Averages;
 
-readonly class Average
+class Average
 {
     public function __construct(
         public float $value,

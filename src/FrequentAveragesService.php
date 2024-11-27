@@ -9,7 +9,7 @@ use Potato\Averages\Exceptions\InvalidAmountException;
 use Potato\Averages\Exceptions\InvalidDateException;
 use Potato\Averages\Exceptions\SizeMismatchException;
 
-readonly class FrequentAveragesService
+class FrequentAveragesService
 {
     private const float AVERAGE_COUNT_THRESHOLD = 1.0;
     private const float AVERAGE_COUNT_DEFAULT = 1.0;
