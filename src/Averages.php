@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Potato\Averages;
 
-final readonly class Averages
+readonly class Averages
 {
     public function __construct(
         private Average $count,
