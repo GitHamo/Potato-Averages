@@ -26,7 +26,7 @@ class AverageStatsServiceTest extends TestCase
             4,
             0,
         ];
-        
+
         $dates = [
             new DateTimeImmutable('23-10-2010'),
             new DateTimeImmutable('23-08-2009'),
@@ -67,12 +67,12 @@ class AverageStatsServiceTest extends TestCase
             54.89,
             62.8,
         ];
-        
+
         $dates = [
             new DateTimeImmutable('10-05-2010'),
             new DateTimeImmutable('11-05-2010'),
         ];
-        
+
         $expected = new AverageStats(
             new Average(58.845, 2),
             new Average(58.845, 2),
@@ -85,7 +85,21 @@ class AverageStatsServiceTest extends TestCase
         $actual = AverageStatsService::mean($amounts, $dates);
 
         static::assertEquals($expected, $actual);
+    }
 
+    public function testHandlesEmptyInput(): void
+    {
+        $expected = new AverageStats(
+            new Average(0, 0),
+            new Average(0, 0),
+            new Average(0, 0),
+            new Average(0, 0),
+            new Average(0, 0),
+        );
+
+        $actual = AverageStatsService::mean([], []);
+
+        static::assertEquals($expected, $actual);
     }
 
     public function testThrowsExceptionInCaseOfValuesAndDatesCountDoesNotMatch(): void

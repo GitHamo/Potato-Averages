@@ -42,6 +42,12 @@ class AverageStatsService
             throw new InvalidDateException("Not all dates are of type: 'DatetimeImmutable'");
         }
 
+        if (empty($amounts)) {
+            return new AverageStats(
+                ...array_fill(0, 5, new Average(0, 0))
+            );
+        }
+
         $amounts = array_map('floatval', $amounts);
         $sum = array_sum($amounts);
         $calculateAverage = fn (float $count): float => $sum / $count;
