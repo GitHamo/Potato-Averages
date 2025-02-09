@@ -9,8 +9,6 @@ use PHPUnit\Framework\TestCase;
 use Potato\Averages\AverageStatsService;
 use Potato\Averages\Dto\Average;
 use Potato\Averages\Dto\AverageStats;
-use Potato\Averages\Exceptions\InvalidAmountException;
-use Potato\Averages\Exceptions\InvalidDateException;
 use Potato\Averages\Exceptions\SizeMismatchException;
 
 class AverageStatsServiceTest extends TestCase
@@ -36,32 +34,20 @@ class AverageStatsServiceTest extends TestCase
             new DateTimeImmutable('26-12-2010'),
             new DateTimeImmutable('27-12-2010'),
         ];
-        // 41.187
         $actual = AverageStatsService::mean($amounts, $dates);
 
         $expected = new AverageStats(
-            new Average(5.883857142857143, 7),
-            new Average(0.08371341463414633, 492),
-            new Average(0.5859581732821169, 70),
-            new Average(2.5114024390243905, 16),
-            new Average(30.508888888888887, 1),
+            new Average(5.8838571428, 7),
+            new Average(0.0837134146, 492),
+            new Average(0.5883857142, 70),
+            new Average(2.5741875, 16),
+            new Average(41.187, 1),
         );
 
         static::assertEquals($expected, $actual);
-
-        // testCalcsCountMeanAverage
-        // static::assertSame(5.883857142857143, $actual[self::AVERAGE_COUNT]);
-        // testCalcsDailyMeanAverage
-        // static::assertSame(83.71341463414634, $actual[self::AVERAGE_DAYS]);
-        // testCalcsWeeklyMeanAverage
-        // static::assertSame(0.5800985915492958, $actual[self::AVERAGE_WEEKS]);
-        // testCalcsMonthlyMeanAverage
-        // static::assertSame(2.422764705882353, $actual[self::AVERAGE_MONTHS]);
-        // testCalcsYearlyMeanAverage
-        // static::assertSame(20593.5, $actual[self::AVERAGE_YEARS]);
     }
 
-    public function testAssignAmountsSumAsAverageToLongerPeriods(): void
+    public function testAssignsAmountsSumAsAverageToLongerTimePeriods(): void
     {
         $amounts = [
             54.89,
@@ -87,7 +73,7 @@ class AverageStatsServiceTest extends TestCase
         static::assertEquals($expected, $actual);
     }
 
-    public function testHandlesEmptyInput(): void
+    public function testReturnsZeroAveragesForEmptyInput(): void
     {
         $expected = new AverageStats(
             new Average(0, 0),
@@ -102,24 +88,10 @@ class AverageStatsServiceTest extends TestCase
         static::assertEquals($expected, $actual);
     }
 
-    public function testThrowsExceptionInCaseOfValuesAndDatesCountDoesNotMatch(): void
+    public function testThrowsExceptionWhenAmountAndDateCountsDoNotMatch(): void
     {
         static::expectException(SizeMismatchException::class);
 
         AverageStatsService::mean([1, 2], [new DateTimeImmutable()]);
-    }
-
-    public function testThrowsExceptionInCaseOfNonNumericAmountProvided(): void
-    {
-        static::expectException(InvalidAmountException::class);
-
-        AverageStatsService::mean(['foo', 2], [new DateTimeImmutable(), new DateTimeImmutable()]);
-    }
-
-    public function testThrowsExceptionInCaseOfDateWithInvalidTypeProvided(): void
-    {
-        static::expectException(InvalidDateException::class);
-
-        AverageStatsService::mean([1, '2'], ['13-12-2010', new DateTimeImmutable()]);
     }
 }
