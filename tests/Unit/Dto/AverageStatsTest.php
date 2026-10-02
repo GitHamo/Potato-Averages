@@ -22,11 +22,11 @@ class AverageStatsTest extends TestCase
         parent::setUp();
 
         $this->model = new AverageStats(
-            $this->count = new Average(mt_rand(), mt_rand()),
-            $this->day = new Average(mt_rand(), mt_rand()),
-            $this->week = new Average(mt_rand(), mt_rand()),
-            $this->month = new Average(mt_rand(), mt_rand()),
-            $this->year = new Average(mt_rand(), mt_rand()),
+            $this->count = new Average(1500.0, 2),
+            $this->day = new Average(50.85, 59),
+            $this->week = new Average(355.93, 8),
+            $this->month = new Average(1500.0, 2),
+            $this->year = new Average(3000.0, 1),
         );
     }
 

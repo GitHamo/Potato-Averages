@@ -18,8 +18,8 @@ class AverageTest extends TestCase
         parent::setUp();
 
         $this->model = new Average(
-            $this->value = mt_rand(),
-            $this->count = mt_rand(),
+            $this->value = 1530.61,
+            $this->count = 2,
         );
     }
 
