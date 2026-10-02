@@ -17,6 +17,10 @@ class Average
         return $this->value;
     }
 
+    /**
+     * Whole units in the divisor, rounded down, never below 1 for a non-empty input.
+     * The value itself is divided by the fractional length, so value * count is not the total.
+     */
     public function count(): int
     {
         return $this->count;

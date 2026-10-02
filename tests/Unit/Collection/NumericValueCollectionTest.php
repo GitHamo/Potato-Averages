@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Collection;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Potato\Averages\Collection\NumericValueCollection;
+use Potato\Averages\Exceptions\InvalidAmountException;
 
 class NumericValueCollectionTest extends TestCase
 {
@@ -43,8 +45,41 @@ class NumericValueCollectionTest extends TestCase
 
         $actual = $collection->sum();
 
-        static::assertIsFloat($actual);
         static::assertEqualsWithDelta(7.56788, $actual, 0.00001, 'The sum of the numeric values should be 7.56788 with the defined precision.');
+    }
+
+    public function testDecimalSumKeepsDigitsBeyondFloatPrecision(): void
+    {
+        $collection = NumericValueCollection::fromArray(['99999999999999.99', '0.02']);
+
+        static::assertSame('100000000000000.0100000000', $collection->decimalSum());
+    }
+
+    public function testSumsAmountsSmallerThanOneTenThousandth(): void
+    {
+        $collection = NumericValueCollection::fromArray([0.00002, -0.00001]);
+
+        static::assertEqualsWithDelta(0.00001, $collection->sum(), 0.0000000001);
+    }
+
+    #[DataProvider('nonNumericTypesDataProvider')]
+    public function testThrowsInvalidAmountForNonNumericTypes(mixed $value): void
+    {
+        static::expectException(InvalidAmountException::class);
+
+        NumericValueCollection::fromArray([$value]);
+    }
+
+    /**
+     * @return array<string, array<mixed>>
+     */
+    public static function nonNumericTypesDataProvider(): array
+    {
+        return [
+            'null' => [null],
+            'bool' => [true],
+            'array' => [[1]],
+        ];
     }
 
     public function testSumShouldReturnZeroForEmptyCollection(): void
@@ -53,7 +88,6 @@ class NumericValueCollectionTest extends TestCase
 
         $actual = $collection->sum();
 
-        static::assertIsFloat($actual);
         static::assertEquals(0.0, $actual, 'The sum of an empty collection should be 0.0.');
     }
 
@@ -68,7 +102,6 @@ class NumericValueCollectionTest extends TestCase
 
         $actual = $collection->sum();
 
-        static::assertIsFloat($actual);
         static::assertEqualsWithDelta(7.5679002335, $actual, 0.00000001, 'The sum should respect the precision of 10 decimal places.');
     }
 
@@ -83,7 +116,6 @@ class NumericValueCollectionTest extends TestCase
 
         $actual = $collection->sum();
 
-        static::assertIsFloat($actual);
         static::assertEquals(7.567900233, $actual, 'The sum should not exceed the defined precision of 10 decimal places.');
     }
 }

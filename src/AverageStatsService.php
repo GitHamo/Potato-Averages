@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Potato\Averages;
 
-use DateTimeImmutable;
+use DateTimeInterface;
 use Potato\Averages\Collection\NumericValueCollection;
 use Potato\Averages\Collection\TimePointCollection;
 use Potato\Averages\Dto\Average;
@@ -15,11 +15,14 @@ class AverageStatsService
 {
     private const float AVERAGE_COUNT_THRESHOLD = 1.0;
     private const int DECIMAL_PRECISION = 10;
+    private const int DIVISOR_PRECISION = 14;
 
     /**
      * @param array<string|int|float> $amounts
-     * @param array<DateTimeImmutable> $dates
+     * @param array<DateTimeInterface> $dates
      * @throws \Potato\Averages\Exceptions\SizeMismatchException
+     * @throws \Potato\Averages\Exceptions\InvalidAmountException
+     * @throws \Potato\Averages\Exceptions\InvalidDateException
      * @return \Potato\Averages\Dto\AverageStats
      */
     public static function mean(array $amounts, array $dates): AverageStats
@@ -36,24 +39,26 @@ class AverageStatsService
 
         $numericValues = NumericValueCollection::fromArray($amounts);
         $timePoints = TimePointCollection::fromArray($dates);
-        $sum = $numericValues->sum();
+        $sum = $numericValues->decimalSum();
         $oldest = $timePoints->oldest();
         $newest = $timePoints->newest();
         $interval = new PeriodInterval($oldest, $newest);
         $intervals = [
             $numericValues->count(),
             $interval->days(),
-            $interval->weeks(),
-            $interval->months(),
-            $interval->years(),
+            $interval->exactWeeks(),
+            $interval->exactMonths(),
+            $interval->exactYears(),
         ];
 
         $averages = array_map(
             function (float $interval) use ($sum): Average {
-                $validCount = self::calculateValidCount($interval);
+                $divisor = self::calculateDivisor($interval);
+
+                // Value uses the fractional divisor, count holds its whole units.
                 return new Average(
-                    self::calculateAverageValue($sum, $interval),
-                    $validCount
+                    self::calculateAverageValue($sum, $divisor),
+                    (int) $divisor
                 );
             },
             $intervals
@@ -62,19 +67,40 @@ class AverageStatsService
         return new AverageStats(...$averages);
     }
 
-    private static function calculateAverageValue(float $sum, float $count): float
+    /**
+     * @param numeric-string $sum
+     */
+    private static function calculateAverageValue(string $sum, float $divisor): float
     {
-        $validCount = self::calculateValidCount($count);
+        $quotient = bcdiv(
+            $sum,
+            number_format($divisor, self::DIVISOR_PRECISION, '.', ''),
+            self::DECIMAL_PRECISION + 1
+        );
 
-        if ($validCount === 0) {
-            return 0.0; // Avoid division by zero
-        }
-
-        return (float) bcadd(bcdiv((string) $sum, (string) $validCount, self::DECIMAL_PRECISION), '0', self::DECIMAL_PRECISION);
+        return (float) self::roundHalfUp($quotient);
     }
 
-    private static function calculateValidCount(float $count): int
+    /**
+     * Rounds to DECIMAL_PRECISION, half away from zero: bcmath only truncates.
+     *
+     * @param numeric-string $number
+     * @return numeric-string
+     */
+    private static function roundHalfUp(string $number): string
     {
-        return (int) max($count, self::AVERAGE_COUNT_THRESHOLD);
+        $half = '0.' . str_repeat('0', self::DECIMAL_PRECISION) . '5';
+
+        return bccomp($number, '0', self::DECIMAL_PRECISION + 1) < 0
+            ? bcsub($number, $half, self::DECIMAL_PRECISION)
+            : bcadd($number, $half, self::DECIMAL_PRECISION);
+    }
+
+    /**
+     * A span shorter than one unit counts as one whole unit.
+     */
+    private static function calculateDivisor(float $count): float
+    {
+        return max($count, self::AVERAGE_COUNT_THRESHOLD);
     }
 }

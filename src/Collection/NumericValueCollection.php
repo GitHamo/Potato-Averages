@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Potato\Averages\Collection;
 
 use Countable;
+use Potato\Averages\Exceptions\InvalidAmountException;
 use Potato\Averages\ValueObject\NumericValue;
 
 class NumericValueCollection implements Countable
@@ -21,9 +22,17 @@ class NumericValueCollection implements Countable
 
     public function sum(): float
     {
-        $sum = array_reduce($this->numericValues, fn (string $carry, NumericValue $numericValue): string => bcadd($carry, (string) $numericValue->value(), self::BC_PRECISION), '0');
+        return (float) $this->decimalSum();
+    }
 
-        return (float) $sum;
+    /**
+     * Sum as a decimal string, so digits beyond float precision survive.
+     *
+     * @return numeric-string
+     */
+    public function decimalSum(): string
+    {
+        return array_reduce($this->numericValues, fn (string $carry, NumericValue $numericValue): string => bcadd($carry, $numericValue->decimal(), self::BC_PRECISION), '0');
     }
 
     public function count(): int
@@ -33,11 +42,21 @@ class NumericValueCollection implements Countable
 
     /**
      * @param array<mixed> $values
+     * @throws InvalidAmountException
      */
     public static function fromArray(array $values): self
     {
-        $numericValues = array_map(fn ($value) => new NumericValue($value), $values);
+        $numericValues = array_map(fn ($value): NumericValue => self::validateValue($value), $values);
 
         return new self($numericValues);
+    }
+
+    private static function validateValue(mixed $value): NumericValue
+    {
+        if (!is_int($value) && !is_float($value) && !is_string($value)) {
+            throw new InvalidAmountException("Value must be numeric.");
+        }
+
+        return new NumericValue($value);
     }
 }

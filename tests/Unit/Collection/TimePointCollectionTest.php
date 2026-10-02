@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Collection;
 
+use DateTime;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Potato\Averages\Collection\TimePointCollection;
@@ -49,6 +50,30 @@ class TimePointCollectionTest extends TestCase
         $collection = TimePointCollection::fromArray($timePoints);
 
         static::assertCount(2, $collection);
+    }
+
+    public function testAcceptsMutableDateAndKeepsItsOwnCopy(): void
+    {
+        $mutable = new DateTime('2025-02-04 10:00:00');
+        $collection = TimePointCollection::fromArray([$mutable]);
+
+        $mutable->modify('+1 year');
+
+        static::assertEquals(new DateTimeImmutable('2025-02-04 10:00:00'), $collection->oldest());
+    }
+
+    public function testOldestOfEmptyCollectionThrowsInvalidDate(): void
+    {
+        static::expectException(InvalidDateException::class);
+
+        TimePointCollection::fromArray([])->oldest();
+    }
+
+    public function testNewestOfEmptyCollectionThrowsInvalidDate(): void
+    {
+        static::expectException(InvalidDateException::class);
+
+        TimePointCollection::fromArray([])->newest();
     }
 
     public function testThrowsExceptionForInvalidDateInput(): void

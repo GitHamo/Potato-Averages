@@ -6,9 +6,13 @@ namespace Potato\Averages\Collection;
 
 use ArrayIterator;
 use DateTimeImmutable;
+use DateTimeInterface;
 use IteratorAggregate;
 use Potato\Averages\Exceptions\InvalidDateException;
 
+/**
+ * @implements IteratorAggregate<array-key, DateTimeImmutable>
+ */
 class TimePointCollection implements IteratorAggregate
 {
     /**
@@ -19,16 +23,25 @@ class TimePointCollection implements IteratorAggregate
 
     }
     
+    /**
+     * @throws InvalidDateException
+     */
     public function oldest(): DateTimeImmutable
     {
-        return min($this->timePoints);
+        return min($this->nonEmptyTimePoints());
     }
 
+    /**
+     * @throws InvalidDateException
+     */
     public function newest(): DateTimeImmutable
     {
-        return max($this->timePoints);
+        return max($this->nonEmptyTimePoints());
     }
 
+    /**
+     * @return ArrayIterator<array-key, DateTimeImmutable>
+     */
     public function getIterator(): ArrayIterator
     {
         return new ArrayIterator($this->timePoints);
@@ -46,10 +59,22 @@ class TimePointCollection implements IteratorAggregate
 
     private static function validatePoint(mixed $point): DateTimeImmutable
     {
-        if (!$point instanceof DateTimeImmutable) {
-            throw new InvalidDateException("Date must be a DateTimeImmutable instance.");
+        if (!$point instanceof DateTimeInterface) {
+            throw new InvalidDateException("Date must be a DateTimeInterface instance.");
         }
 
-        return $point;
+        return DateTimeImmutable::createFromInterface($point);
+    }
+
+    /**
+     * @return non-empty-array<DateTimeImmutable>
+     */
+    private function nonEmptyTimePoints(): array
+    {
+        if ($this->timePoints === []) {
+            throw new InvalidDateException("Collection has no dates.");
+        }
+
+        return $this->timePoints;
     }
 }
