@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use Potato\Averages\Dto\PeriodValue;
 use Potato\Averages\Dto\WeightedStats;
 use Potato\Averages\Exceptions\InvalidHalfLifeException;
+use Potato\Averages\Exceptions\WeightOverflowException;
 
 class WeightedStatsService
 {
@@ -19,6 +20,7 @@ class WeightedStatsService
      * @param array<PeriodValue> $items
      * @throws \InvalidArgumentException when an element is not a PeriodValue
      * @throws \Potato\Averages\Exceptions\InvalidHalfLifeException
+     * @throws \Potato\Averages\Exceptions\WeightOverflowException when a weight or weighted sum is too large for a float
      */
     public static function compute(array $items, DateTimeImmutable $reference, ?float $halfLifeDays): WeightedStats
     {
@@ -42,6 +44,14 @@ class WeightedStatsService
             $weightedSumOfValues += $weight * $item->value();
             $weightedSumOfLengths += $weight * $item->length();
             $sumOfSquaredWeights += $weight ** 2;
+        }
+
+        $sums = [$sumOfWeights, $weightedSumOfValues, $weightedSumOfLengths, $sumOfSquaredWeights];
+
+        if (array_filter($sums, static fn (float $sum): bool => !is_finite($sum)) !== []) {
+            throw new WeightOverflowException(
+                'Weights or weighted sums are too large: an item ends too long after the reference date for the half-life.'
+            );
         }
 
         return new WeightedStats(

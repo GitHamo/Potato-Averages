@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Potato\Averages\Dto\PeriodValue;
 use Potato\Averages\Exceptions\InvalidHalfLifeException;
+use Potato\Averages\Exceptions\WeightOverflowException;
 use Potato\Averages\WeightedStatsService;
 
 class WeightedStatsServiceTest extends TestCase
@@ -177,6 +178,33 @@ class WeightedStatsServiceTest extends TestCase
     {
         yield 'zero' => [0.0];
         yield 'negative' => [-1.0];
+    }
+
+    #[DataProvider('overflowingItems')]
+    public function testThrowsWhenWeightsOverflow(float $value, string $start, string $end): void
+    {
+        static::expectException(WeightOverflowException::class);
+
+        WeightedStatsService::compute([self::item($value, $start, $end)], new DateTimeImmutable('2026-01-01'), 1.0);
+    }
+
+    public static function overflowingItems(): Generator
+    {
+        yield 'weight' => [1, '2029-01-01', '2029-01-10'];
+        yield 'squared weight' => [1, '2027-08-24', '2027-08-24'];
+        yield 'weighted value' => [1e300, '2026-01-31', '2026-01-31'];
+        yield 'negative weighted value' => [-1e300, '2026-01-31', '2026-01-31'];
+    }
+
+    public function testThrowsWhenOverflowingWeightedValuesOfBothSignsCancel(): void
+    {
+        static::expectException(WeightOverflowException::class);
+
+        WeightedStatsService::compute(
+            [self::item(1e300, '2026-01-31', '2026-01-31'), self::item(-1e300, '2026-01-31', '2026-01-31')],
+            new DateTimeImmutable('2026-01-01'),
+            1.0,
+        );
     }
 
     public function testThrowsOnElementThatIsNotPeriodValue(): void

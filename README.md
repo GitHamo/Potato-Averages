@@ -128,6 +128,7 @@ A ratio or mean whose divisor is 0 is `null`; `effectiveCount()` is then 0.0. An
 | `InvalidAmountException` | A value is not numeric, or is infinite or NaN. |
 | `InvalidPeriodException` | The end of a period is before its start. |
 | `InvalidHalfLifeException` | The half-life is 0, below 0, infinite or NaN. Pass `null` for no weighting. |
+| `WeightOverflowException` | A weight or weighted sum is too large for a float: an item ends too long after the reference date for the half-life (with half-life 1, about 500 days or more). |
 | `InvalidArgumentException` | An item is not a `PeriodValue`. |
 
 All extend `InvalidArgumentException`.
